@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Quiet update",
+    "description": "Checks installed plugins about 15 seconds after each host start and installs updates silently, with a toast only when a restart is needed."
+  }
+}

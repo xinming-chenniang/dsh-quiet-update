@@ -8,7 +8,8 @@
   "exports": {
     ".": "./lib/index.js",
     "./tools": "./lib/tools.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
     "lib",
@@ -16,7 +17,8 @@
     "cordis.patch.yml",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "locale"
   ],
   "repository": {
     "type": "git",
