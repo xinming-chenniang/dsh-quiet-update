@@ -60,7 +60,7 @@
 | 版本 | npm | tag | Release | 备注 |
 |---|---|---|---|---|
 | 0.3.0 | 已发（2026-11-18，staged + approve） | `v0.3.0` 已 push | 已发 | 改名首发 |
-| 0.3.1 | 已发（2026-12-02，staged `c11c04c1…` + approve；`dist-tags.latest` 实测 0.3.1） | `v0.3.1` **本地已建，未 push** | **未发**（要 push 才能建） | 升级失败回滚修复；发布 tarball SHA1 `f472269d9df9b826c5ad4afd04c338f611d25c89` = 本地 `npm pack` |
+| 0.3.1 | 已发（2026-12-02，staged `c11c04c1…` + approve；`dist-tags.latest` 实测 0.3.1） | `v0.3.1` 已 push | 已发（<https://github.com/xinming-chenniang/dsh-quiet-update/releases/tag/v0.3.1>，资产 25,647 B） | 升级失败回滚修复；tag / Release 资产 / npm 三者 SHA1 `f472269d9df9b826c5ad4afd04c338f611d25c89` 一致 |
 
 - npm：https://www.npmjs.com/package/dsh-quiet-update
 - GitHub Release：https://github.com/xinming-chenniang/dsh-quiet-update/releases/tag/v0.3.0
