@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 — 2026-12-02
+
+- **升级失败会回滚了**（今天丢插件的直接修复）。宿主的 `updateBundle` 是「先 remove 再 install」：
+  install 步失败时包会停在“已删”状态，而旧代码在 `finally` 里无条件清掉 `inProgress`，
+  于是下次启动的 `repairInterrupted` 永远拿不到可修记录。当天因此丢了 5 个插件
+  （thinking-levels / browser-cdp / ds-harness-remote / rewind / skills-manager）。
+- 现在：失败先 `installBundle(name@from)` 装回旧版本（记 `repaired: rollback`）；
+  回滚也失败则**保留 `inProgress`**，下次启动继续按 `from` 重试（记 `rollback-failed`）。
+  `link:` / `github:` 这类没有版本号的来源记 `rollback-skipped`，不硬装。
+- 测试 29 个（新增“失败回滚”与“回滚失败留档”两条）。
+
 ## 0.3.0 — 2026-11-15
 
 - **改名**：`@xinming-chenniang/dsh-auto-update` → `dsh-quiet-update`，GitHub 仓库同名改。

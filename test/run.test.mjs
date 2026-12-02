@@ -252,3 +252,78 @@ test('run: keeps the manager restart reason for the reminder and state', async (
     cleanup()
   }
 })
+
+test('run: a failed install rolls back to the previous version', async () => {
+  const { dir, ctx, calls, cleanup } = makeContext()
+  try {
+    ctx.get = (name) => {
+      if (name === 'pluginManager') {
+        return {
+          profile: { dir },
+          async listBundles() {
+            return [{ name: 'demo-plugin', update: 'registry', installed: true, enabled: true, version: '1.0.0' }]
+          },
+          async listVersions() {
+            return { status: 'listed', versions: [{ version: '1.1.0' }] }
+          },
+          async updateBundle(name, version) {
+            calls.updateBundle.push({ name, version })
+            // 先删后装：remove 成功、install 失败，包就停在被删掉的状态。
+            return { from: '1.0.0', to: version, step: 'install', result: { changed: false, application: 'failed' } }
+          },
+          async installBundle(spec) {
+            calls.installBundle.push(spec)
+            return { result: { application: 'applied' } }
+          },
+        }
+      }
+      if (name === 'agents') return { list: () => [] }
+      if (name === 'profileContext') return { dir }
+      return undefined
+    }
+    const result = await startRun(ctx, { ...silent, dryRun: false }, { trigger: 'tool', dryRun: false })
+    assert.equal(result.results[0].application, 'failed')
+    assert.deepEqual(calls.installBundle, ['demo-plugin@1.0.0'])
+    assert.deepEqual(result.repaired, [{ name: 'demo-plugin', action: 'rollback', version: '1.0.0' }])
+    const state = JSON.parse(readFileSync(join(dir, '.dsh-quiet-update', 'state.json'), 'utf8'))
+    assert.deepEqual(state.inProgress, [])
+  } finally {
+    cleanup()
+  }
+})
+
+test('run: a failed rollback keeps the entry for the next startup to repair', async () => {
+  const { dir, ctx, cleanup } = makeContext()
+  try {
+    ctx.get = (name) => {
+      if (name === 'pluginManager') {
+        return {
+          profile: { dir },
+          async listBundles() {
+            return [{ name: 'demo-plugin', update: 'registry', installed: true, enabled: true, version: '1.0.0' }]
+          },
+          async listVersions() {
+            return { status: 'listed', versions: [{ version: '1.1.0' }] }
+          },
+          async updateBundle() {
+            return { from: '1.0.0', to: '1.1.0', step: 'install', result: { changed: false, application: 'failed' } }
+          },
+          async installBundle() {
+            throw new Error('registry unreachable')
+          },
+        }
+      }
+      if (name === 'agents') return { list: () => [] }
+      if (name === 'profileContext') return { dir }
+      return undefined
+    }
+    const result = await startRun(ctx, { ...silent, dryRun: false }, { trigger: 'tool', dryRun: false })
+    assert.equal(result.repaired[0].action, 'rollback-failed')
+    const state = JSON.parse(readFileSync(join(dir, '.dsh-quiet-update', 'state.json'), 'utf8'))
+    assert.equal(state.inProgress.length, 1)
+    assert.equal(state.inProgress[0].name, 'demo-plugin')
+    assert.equal(state.inProgress[0].from, '1.0.0')
+  } finally {
+    cleanup()
+  }
+})
