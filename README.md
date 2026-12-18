@@ -7,7 +7,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
   `pluginManager` (`listBundles` → `listVersions` → `updateBundle`) and upgrades installed third-party npm
   plugins to the newest **compatible** version. It does not block startup, does not modify DSH itself, and
   never restarts the app.
-- **Status**: `0.3.0` (renamed from `@xinming-chenniang/dsh-auto-update` on 2026-11-15 to stop competing
+- **Status**: `0.3.3` (renamed from `@xinming-chenniang/dsh-auto-update` on 2026-11-15 to stop competing
   with the five same-named “update DSH itself” plugins in the market), source at
   [xinming-chenniang/dsh-quiet-update](https://github.com/xinming-chenniang/dsh-quiet-update).
   The package ships with `dryRun: true` (discover only); a profile must opt in to real updates.
@@ -56,7 +56,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
 
 ## 安装
 
-要求：DSH `0.2.2-rc.3` 及以上（`updateBundle` 在该版本实测）。
+要求：`engines.dsh` 声明 `>=0.2.0-rc.2 <0.4.0`；本机实测 DSH `0.3.0-rc.4` / `0.3.0-rc.3` / `0.2.2-rc.3`（desktop）。
 
 ```sh
 dsh plugin --profile <profile> add dsh-quiet-update
@@ -144,9 +144,10 @@ dsh plugin --profile <profile> add dsh-quiet-update
 
 ## 兼容性
 
-- 实测：DSH `0.2.2-rc.3`（desktop）。
+- `engines.dsh`：`>=0.2.0-rc.2 <0.4.0`。
+- 实测：DSH `0.3.0-rc.4`（desktop，0.3.3）；更早实测过 `0.3.0-rc.3`、`0.2.2-rc.3`。
 - 依赖 beta API `pluginManager.updateBundle`；服务缺失时安静跳过（`skipped: plugin-manager-unavailable`）。
-- 低于 `0.2.2-rc.3` 的版本未验证，`dsh.engines.dsh` 已收紧。
+- 低于 `0.2.2-rc.3` 的版本未逐一验证。
 
 ## 开发 / 验证
 
