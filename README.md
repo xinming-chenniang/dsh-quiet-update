@@ -40,7 +40,8 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
 3. 先收尾上次被中断的更新（`inProgress` 记录按磁盘实际版本判断）。
 4. 对每个 `update: 'registry'` 的第三方已装依赖：先查更新版本 → 选最新兼容版，再统一安装；
    安装开始前先发一条提醒（`toastOnStart`）：列出准确的 `from → to`，说明“后台安装约 1–2 分钟，
-   这期间先别开新会话”，装完再发结果。
+   这期间先别开新会话”，装完再发结果。**每个包动手前再查一次有没有 agent 在跑**（含自动续跑恢复的会话）；
+   忙就把剩余未开始的包留到下次启动（已装完的照常记账），不让更新撞上刚刚开始的续跑。
 5. 结果写 `<profile>/.dsh-quiet-update/state.json` + `log.ndjson`；有变更时发一条 Windows toast：
    标题写明「建议重启 / 需要重启」，正文逐条列 `from → to` 并说明**重启后新版本才会加载**，
    有失败时一并报数量（可关；没有 `dsh-notification` 时只写日志，不报错）。

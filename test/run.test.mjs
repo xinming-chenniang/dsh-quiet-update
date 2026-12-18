@@ -327,3 +327,104 @@ test('run: a failed rollback keeps the entry for the next startup to repair', as
     cleanup()
   }
 })
+
+test('run: an agent that starts while versions are checked defers the whole round', async () => {
+  const { dir, ctx, calls, cleanup } = makeContext()
+  try {
+    let busy = false
+    const originalGet = ctx.get
+    ctx.get = (name) => {
+      if (name === 'agents') return { list: () => (busy ? [{ id: 'auto-resumed', status: 'running' }] : []) }
+      return originalGet(name)
+    }
+    const pm = originalGet('pluginManager')
+    const listVersions = pm.listVersions
+    // 版本查询期间自动续跑恢复的会话开始跑 Turn。
+    pm.listVersions = async (...args) => {
+      busy = true
+      return listVersions(...args)
+    }
+    const result = await startRun(ctx, { ...silent, dryRun: false, toast: true }, { trigger: 'startup', dryRun: false })
+    assert.equal(result.status, 'skipped')
+    assert.equal(result.reason, 'agents-running')
+    assert.equal(result.deferred, 1)
+    assert.equal(calls.updateBundle.length, 0)
+    assert.deepEqual(result.results.map((item) => item.application), ['skipped'])
+    assert.equal(result.results[0].step, 'pre-install')
+    assert.equal(result.results[0].error, 'agents-running')
+    const log = readFileSync(join(dir, '.dsh-quiet-update', 'log.ndjson'), 'utf8')
+    assert.doesNotMatch(log, /"event":"update-started"/)
+    assert.doesNotMatch(log, /"event":"toast-/)
+    assert.match(log, /"event":"install-deferred"/)
+    const state = JSON.parse(readFileSync(join(dir, '.dsh-quiet-update', 'state.json'), 'utf8'))
+    assert.deepEqual(state.inProgress, [])
+    assert.equal(state.lastRun.deferred, 1)
+  } finally {
+    cleanup()
+  }
+})
+
+test('run: an agent that starts after the first install defers only the remaining packages', async () => {
+  const { dir, ctx, cleanup } = makeContext()
+  try {
+    const calls = { updateBundle: [] }
+    let busy = false
+    ctx.get = (name) => {
+      if (name === 'pluginManager') {
+        return {
+          profile: { dir },
+          async listBundles() {
+            return [
+              { name: 'first-plugin', update: 'registry', installed: true, enabled: true, version: '1.0.0' },
+              { name: 'second-plugin', update: 'registry', installed: true, enabled: true, version: '2.0.0' },
+            ]
+          },
+          async listVersions(name) {
+            return { status: 'listed', versions: [{ version: name === 'first-plugin' ? '1.1.0' : '2.1.0' }] }
+          },
+          async updateBundle(name, version) {
+            calls.updateBundle.push({ name, version })
+            // 第一个包刚装完，自动续跑的会话开始跑 Turn。
+            busy = true
+            return {
+              from: name === 'first-plugin' ? '1.0.0' : '2.0.0',
+              to: version,
+              step: 'install',
+              result: { changed: true, application: 'applied' },
+            }
+          },
+        }
+      }
+      if (name === 'agents') return { list: () => (busy ? [{ id: 'auto-resumed', status: 'running' }] : []) }
+      if (name === 'profileContext') return { dir }
+      return undefined
+    }
+    const result = await startRun(ctx, { ...silent, dryRun: false }, { trigger: 'startup', dryRun: false })
+    assert.equal(result.status, 'ok')
+    assert.equal(result.reason, 'updates-deferred')
+    assert.equal(result.deferred, 1)
+    assert.deepEqual(calls.updateBundle, [{ name: 'first-plugin', version: '1.1.0' }])
+    assert.deepEqual(result.results.map((item) => [item.name, item.application]), [
+      ['first-plugin', 'applied'],
+      ['second-plugin', 'skipped'],
+    ])
+    assert.equal(result.results[1].error, 'agents-running')
+    const state = JSON.parse(readFileSync(join(dir, '.dsh-quiet-update', 'state.json'), 'utf8'))
+    assert.deepEqual(state.inProgress, [])
+    assert.equal(state.lastRun.deferred, 1)
+  } finally {
+    cleanup()
+  }
+})
+
+test('run: force bypasses the per-install busy re-check', async () => {
+  const { ctx, calls, cleanup } = makeContext({ busy: true })
+  try {
+    const result = await startRun(ctx, { ...silent, dryRun: false }, { trigger: 'tool', dryRun: false, force: true })
+    assert.equal(result.status, 'ok')
+    assert.equal(result.deferred, 0)
+    assert.equal(calls.updateBundle.length, 1)
+  } finally {
+    cleanup()
+  }
+})

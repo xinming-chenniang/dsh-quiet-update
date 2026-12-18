@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.3 — 2026-12-18
+
+- **每个包安装前再查一眼“有没有 agent 在跑”**：启动轮开头的闸门只保证那一刻是空的；
+  版本查询要花几十秒，期间自动续跑（`dsh-session-auto-resume`）或用户会话的 Turn 可能已经开始。
+  现在每装一个包前复查一次 `agents.list()` 的 `running`；忙就把**剩余未开始**的包记为
+  `skipped`（`step: 'pre-install'`、`error: 'agents-running'`）、记 `install-deferred` 日志，留到下一次启动；
+  已经装完的照常记账，不碰 `inProgress`。
+  - 全部被推迟 → 本轮 `skipped / agents-running`（启动轮按原预算重试）；装了一部分 → `ok / updates-deferred`。
+  - “开始安装”的日志与提醒（`update-started` + toast）推迟到第一个包真正要装之前，避免先喊开始却一个都没装。
+  - 显式 `force: true` 仍绕过这两道忙检查。
+- 测试 32 个（新增：查询阶段变忙 → 全部推迟且不提醒；第一个装完后变忙 → 只推迟剩余；`force` 绕过复查）。
+
 ## 0.3.2 — 2026-12-13
 
 - 补顶层 `engines.dsh`（`>=0.2.0-rc.2 <0.4.0`），符合 DSH 0.3.0 的兼容性声明口径（原来写在非标准的 `dsh.engines.dsh` 里）。
