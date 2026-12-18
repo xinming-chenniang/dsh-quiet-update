@@ -61,6 +61,7 @@
 |---|---|---|---|---|
 | 0.3.0 | 已发（2026-11-18，staged + approve） | `v0.3.0` 已 push | 已发 | 改名首发 |
 | 0.3.1 | 已发（2026-12-02，staged `c11c04c1…` + approve；`dist-tags.latest` 实测 0.3.1） | `v0.3.1` 已 push | 已发（<https://github.com/xinming-chenniang/dsh-quiet-update/releases/tag/v0.3.1>，资产 25,647 B） | 升级失败回滚修复；tag / Release 资产 / npm 三者 SHA1 `f472269d9df9b826c5ad4afd04c338f611d25c89` 一致 |
+| 0.3.3 | 已发（2026-12-18，staged `27572ddb-3c1c-4afb-9072-b0280e5de266` + approve；`dist-tags.latest` 实测 0.3.3） | `v0.3.3` 已 push | 已发（<https://github.com/xinming-chenniang/dsh-quiet-update/releases/tag/v0.3.3>，资产 26,670 B） | 每个包装前复查 agent 是否在跑，忙则推迟剩余；tag / Release 资产 / npm 三者 SHA1 `98a86a0a981e1ac086c3c8bf082ba6f036cc7889` 一致 |
 
 - npm：https://www.npmjs.com/package/dsh-quiet-update
 - GitHub Release：https://github.com/xinming-chenniang/dsh-quiet-update/releases/tag/v0.3.0
@@ -117,4 +118,3 @@ icon: https://raw.githubusercontent.com/xinming-chenniang/dsh-quiet-update/main/
 - 没有设置面板 / 客户端半部 / 逐包勾选界面；
 - 没有界面化历史、快照与一键回滚（回滚交给宿主 `updateBundle` 的失败恢复）；
 - 不提供启动外的定时/空闲窗口调度。
-
