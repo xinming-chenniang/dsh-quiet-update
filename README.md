@@ -7,10 +7,10 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
   `pluginManager` (`listBundles` → `listVersions` → `updateBundle`) and upgrades installed third-party npm
   plugins to the newest **compatible** version. It does not block startup, does not modify DSH itself, and
   never restarts the app.
-- **Status**: `0.3.4` (published 2026-12-19 02:1x Beijing; npm `latest`, GitHub tag `v0.3.4` / Release asset and the npm tarball are the same bytes, SHA-256 `da950e956affd3496a92929b79e39e4730a7c8cbe30ef99005c61244a8899aa5`). Renamed from `@xinming-chenniang/dsh-auto-update` on 2026-11-15 to stop competing
+- **Status**: `0.3.5`（源码待发；npm `latest` = 0.3.4，2026-12-19 04:xx 北京复核）。Renamed from `@xinming-chenniang/dsh-auto-update` on 2026-11-15 to stop competing
   with the five same-named “update DSH itself” plugins in the market), source at
   [xinming-chenniang/dsh-quiet-update](https://github.com/xinming-chenniang/dsh-quiet-update).
-  The package ships with `dryRun: true` (discover only); a profile must opt in to real updates.
+  The package updates for real by default (`dryRun: false`); set `dryRun: true` if you want discover-only.
   See [PUBLISHING.md](PUBLISHING.md) for market-readiness.
 - **License**: MIT.
 
@@ -65,10 +65,11 @@ dsh plugin --profile <profile> add dsh-quiet-update
 
 或在 DSH 的「插件 → 安装」里填包名。装完重启 DSH（宿主半边在进程启动时加载）。
 
-## 默认是“只发现不安装”
+## 装上就更新（默认开启），也可以改回只查不装
 
-包内 `cordis.patch.yml` 默认 `dryRun: true`：装上后启动只查询候选、写日志，不安装任何东西。
-要让某个 profile 真正自动更新，二选一：
+包内 `cordis.patch.yml` 默认 `dryRun: false`：装完重启 DSH，启动约 15 秒后就会查询并安装兼容更新。没有可装更新时完全静默；有更新时先提醒、装完再提醒重启。
+
+如果只想让它发现更新、不要安装（试运行或暂缓更新），二选一：
 
 ### A. 用户配置文件（推荐，无需改 YAML）
 
@@ -76,7 +77,7 @@ dsh plugin --profile <profile> add dsh-quiet-update
 
 ```json
 {
-  "dryRun": false,
+  "dryRun": true,
   "skip": ["dshmarket", "dsh-quiet-update", "some-package"]
 }
 ```
@@ -90,7 +91,7 @@ dsh plugin --profile <profile> add dsh-quiet-update
 - id: dsh-quiet-update
   name: dsh-quiet-update
   config:
-    dryRun: false
+    dryRun: true
     busyRetryForMs: 120000
 ```
 
@@ -99,7 +100,7 @@ dsh plugin --profile <profile> add dsh-quiet-update
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
 | `enabled` | `true` | 关掉整个启动更新 |
-| `dryRun` | `true` | 只发现、不安装；置 `false` 才真更新 |
+| `dryRun` | `false` | 默认真更新；置 `true` 只发现、不安装 |
 | `delayMs` | `15000` | 启动后延迟 |
 | `busyRetryMs` / `busyRetryForMs` | `60000` / `120000` | 有 agent 在跑时重试间隔 / 最长等待 |
 | `includeDisabled` | `true` | 未选入 bundles 的已装依赖也更新 |
@@ -188,7 +189,7 @@ compatibility checks, the profile lock, pnpm and failure recovery stay in the ho
 exact-pinned registry dependencies, skips `dshmarket` itself, local `link:` installs, GitHub installs and
 official packages, and never restarts the app.
 
-Installs default to `dryRun: true` (discover only). Opt in per profile with
-`<profile>/.dsh-quiet-update/config.json` (`{"dryRun": false}`) or a profile patch override.
+Installs update for real by default (`dryRun: false`). To make a profile discover-only, set
+`<profile>/.dsh-quiet-update/config.json` to `{"dryRun": true}` or override it in a profile patch.
 Install with `dsh plugin --profile <profile> add dsh-quiet-update`.
 See [CHANGELOG.md](CHANGELOG.md) and [PUBLISHING.md](PUBLISHING.md).

@@ -70,6 +70,20 @@ test('run: real run updates through the manager and records it', async () => {
   }
 })
 
+test('run: default config updates for real without any opt-in', async () => {
+  const { dir, ctx, calls, cleanup } = makeContext()
+  try {
+    const config = { ...DEFAULT_CONFIG, skip: [], toast: false }
+    assert.equal(config.dryRun, false)
+    const result = await startRun(ctx, config, { trigger: 'startup' })
+    assert.equal(result.status, 'ok')
+    assert.equal(result.dryRun, false)
+    assert.deepEqual(calls.updateBundle, [{ name: 'demo-plugin', version: '1.1.0' }])
+  } finally {
+    cleanup()
+  }
+})
+
 test('run: user config file can turn dryRun off', async () => {
   const { dir, ctx, calls, cleanup } = makeContext()
   try {

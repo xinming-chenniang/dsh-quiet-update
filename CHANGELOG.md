@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.5 — 2026-12-19
+
+- **默认改为装上就真更新**：`dryRun` 默认值从 `true` 改为 `false`（`lib/config.js`、`cordis.patch.yml` 两个 entry、README、术语表同步）。装上、重启 DSH 后，启动约 15 秒就会查询并安装兼容更新。
+- 仍然尊重显式配置：已有用户配置或 profile patch 里写着 `dryRun: true` 的，继续只发现、不安装；可随时用 `auto_update_configure` 或 `config.json` 切回只查不装。
+- 测试：默认配置无需任何 opt-in 就走真实安装（`test/run.test.mjs` 新增 1 条）；用户配置把 `dryRun: true` 覆盖默认的行为保留并修正断言；共 44 条。
+
 ## 0.3.4 — 2026-12-19
 
 - **更新成功提醒改为插件自带、可确认送达的 Windows toast**，不再依赖 `dsh-notification`：

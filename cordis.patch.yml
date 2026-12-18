@@ -12,12 +12,11 @@
 #     name: 'dsh-quiet-update'
 #     config:
 #       delayMs: 30000
-#       dryRun: false
+#       dryRun: true        # 只想发现、不安装时再打开
 # 关掉：给 profile 条目加 `disabled: true`（回滚 = 删这一行）。
 #
-# dryRun：市场安全默认 true（只发现、不安装）。要让某个 profile 真正自动更新，
-# 在 profile 的 cordis.patch.yml 里覆盖 dryRun: false，或写
-# <profile>/.dsh-quiet-update/config.json（见 README）。本机 profile 已覆盖为 false。
+# dryRun：默认 false，装上就会真的查并安装兼容更新。要改成只发现、不安装，
+# 在 profile 的 cordis.patch.yml 或 <profile>/.dsh-quiet-update/config.json 里覆盖 dryRun: true。
 - insert:
     - id: dsh-quiet-update
       name: 'dsh-quiet-update'
@@ -26,7 +25,7 @@
         delayMs: 15000
         # agent 在跑时只重试 2 分钟：再久就可能撞上用户正在用的会话（无感要求）。
         busyRetryForMs: 120000
-        dryRun: true
+        dryRun: false
         skip:
           - dshmarket
           - 'dsh-quiet-update'
@@ -34,7 +33,7 @@
       name: 'dsh-quiet-update/tools'
       config:
         enabled: true
-        dryRun: true
+        dryRun: false
         skip:
           - dshmarket
           - 'dsh-quiet-update'

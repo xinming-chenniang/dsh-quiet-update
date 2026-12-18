@@ -29,13 +29,13 @@
 - 仓库：`https://github.com/xinming-chenniang/dsh-quiet-update`（public，default branch `main`，创建于 2026-11-14
   18:33Z；**创建满 1 天后**才满足市场 CI）
 - npm 包名：`dsh-quiet-update`（unscoped；确认 npm 未占用）
-- 默认关闭：包内 `dryRun: true`；本机用 profile patch 覆盖为 `false`
+- 默认开启：包内 `dryRun: false`（装上就真更新）；想只查不装由用户在配置或 patch 里设 `true`
 - 版本：`0.3.0`（改名版；npm 上待发布）
 
 ## 已就绪
 
 - [x] `dsh.bundle` manifest + `cordis.patch.yml`
-- [x] 默认 `dryRun: true`：装上只发现、不安装（市场安全默认）
+- [x] 默认 `dryRun: false`：装上就真更新（0.3.5 由用户定；想只查不装可设回 `true`）
 - [x] 用户配置：`<profile>/.dsh-quiet-update/config.json` + `auto_update_configure` 工具
 - [x] `LICENSE` / `CHANGELOG.md` / `assets/icon.svg` / `assets/icon-180.png`
 - [x] 英文摘要 + 安装/配置/安全说明（README）

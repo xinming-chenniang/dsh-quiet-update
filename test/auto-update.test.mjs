@@ -10,7 +10,7 @@ test('normalizeConfig: defaults and invalid values', () => {
   const base = normalizeConfig(undefined)
   assert.equal(base.enabled, true)
   assert.equal(base.delayMs, 15000)
-  assert.equal(base.dryRun, true)
+  assert.equal(base.dryRun, false)
   assert.equal(base.toastOnStart, true)
   assert.deepEqual(base.skip, ['dshmarket', 'dsh-quiet-update'])
 

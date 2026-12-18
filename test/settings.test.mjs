@@ -13,7 +13,7 @@ test('settings: missing file means empty user config', () => {
   try {
     assert.deepEqual(readUserConfig(dir), {})
     const effective = loadConfig(dir, DEFAULT_CONFIG)
-    assert.equal(effective.dryRun, true)
+    assert.equal(effective.dryRun, false)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
@@ -23,9 +23,9 @@ test('settings: user file overrides base config', () => {
   const dir = profile()
   try {
     mkdirSync(join(dir, '.dsh-quiet-update'), { recursive: true })
-    writeFileSync(userConfigPath(dir), JSON.stringify({ dryRun: false, skip: ['x'], delayMs: 1000 }))
+    writeFileSync(userConfigPath(dir), JSON.stringify({ dryRun: true, skip: ['x'], delayMs: 1000 }))
     const effective = loadConfig(dir, { ...DEFAULT_CONFIG, skip: ['dshmarket'] })
-    assert.equal(effective.dryRun, false)
+    assert.equal(effective.dryRun, true)
     assert.deepEqual(effective.skip, ['x'])
     assert.equal(effective.delayMs, 1000)
     // Unknown keys are dropped on read.
