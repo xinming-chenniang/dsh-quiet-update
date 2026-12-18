@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.4 — 2026-12-19
+
+- **更新成功提醒改为插件自带、可确认送达的 Windows toast**，不再依赖 `dsh-notification`：
+  - 新增 `assets/win-toast.ps1`：从 `dsh-notification` 0.2.0 的 `toast.ps1` vendored（MIT，Copyright (c) 2026 Nishit Patel；许可证随包放 `assets/win-toast.LICENSE.txt`），用 Windows 自带 Windows PowerShell 5.1 + WinRT 发通知，AppID 仍从 DSH 快捷方式解析。
+  - 重写 `lib/toast.js`：用 `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` 的绝对路径；`detached:false`、`stdio:['ignore','pipe','pipe']`、15 秒超时；退出码 0 且 stdout 出现 `toast shown appid=…` 才算送达。修掉旧版 `detached:true` + `stdio:'ignore'` 时 WinRT `Show()` 静默无效、却记 `toast-sent` 的问题。
+  - 日志：成功 `toast-sent` 带 `appid`；失败 `toast-failed` 带 `reason` / `code` / `detail`；非 Windows 或脚本缺失记 `toast-unavailable`。提醒不阻塞更新，失败不影响安装结果。
+  - 测试 43 个（新增 11 个：`test/toast.test.mjs` 8 个覆盖自带脚本、参数、`toast shown` 判定、non-detached 管道、非零退出、超时 kill、spawn 错误 / 非 Windows；`test/run.test.mjs` 3 个覆盖成功 / 失败日志与开始提醒同一确认路径）。
+
 ## 0.3.3 — 2026-12-18
 
 - **每个包安装前再查一眼“有没有 agent 在跑”**：启动轮开头的闸门只保证那一刻是空的；

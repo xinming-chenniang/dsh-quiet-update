@@ -7,7 +7,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
   `pluginManager` (`listBundles` → `listVersions` → `updateBundle`) and upgrades installed third-party npm
   plugins to the newest **compatible** version. It does not block startup, does not modify DSH itself, and
   never restarts the app.
-- **Status**: `0.3.3` (renamed from `@xinming-chenniang/dsh-auto-update` on 2026-11-15 to stop competing
+- **Status**: `0.3.4` (source; not yet published — npm `latest` is still `0.3.3`). Renamed from `@xinming-chenniang/dsh-auto-update` on 2026-11-15 to stop competing
   with the five same-named “update DSH itself” plugins in the market), source at
   [xinming-chenniang/dsh-quiet-update](https://github.com/xinming-chenniang/dsh-quiet-update).
   The package ships with `dryRun: true` (discover only); a profile must opt in to real updates.
@@ -44,7 +44,8 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
    忙就把剩余未开始的包留到下次启动（已装完的照常记账），不让更新撞上刚刚开始的续跑。
 5. 结果写 `<profile>/.dsh-quiet-update/state.json` + `log.ndjson`；有变更时发一条 Windows toast：
    标题写明「建议重启 / 需要重启」，正文逐条列 `from → to` 并说明**重启后新版本才会加载**，
-   有失败时一并报数量（可关；没有 `dsh-notification` 时只写日志，不报错）。
+   有失败时一并报数量。通知用插件自带的 `assets/win-toast.ps1`（Windows PowerShell 5.1 + WinRT），
+   不依赖 `dsh-notification`；非 Windows、脚本缺失或送达失败时只写日志，不报错（可关）。
    **没有可装更新时完全静默**：不发开始提醒、不发完成提醒，也不发“无更新”提示——只写日志。
 
 **不做**：
@@ -133,8 +134,10 @@ dsh plugin --profile <profile> add dsh-quiet-update
 
 ## 安全 / 能力边界
 
-- **进程**：只在 Windows 上、且仅当 `dsh-notification` 已安装时，spawn 一次 PowerShell 执行它的
-  `toast.ps1` 发通知；没有该插件、非 Windows 或 `toast:false` 时不起子进程。
+- **进程**：只在 Windows 上、且 `toast` 相关开关打开时，用 `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`
+  执行插件自带的 `assets/win-toast.ps1`；一次提醒一个短命子进程（`detached:false`、stdout/stderr 走管道、15 秒超时）。
+  退出码 0 且 stdout 出现 `toast shown …` 才记 `toast-sent`；失败记 `toast-failed`（带 `reason` / `code` / `detail`）；
+  非 Windows 或脚本缺失记 `toast-unavailable`。不依赖 `dsh-notification`，也不从别的包解析脚本；`toast:false` 时不起子进程。
 - **文件**：读 profile 的写锁 / `.dsh-market/pending-updates.json`；只在 `<profile>/.dsh-quiet-update/` 下写
   config/state/log。插件依赖、`node_modules`、`package.json` 的改动全部由宿主 `pluginManager` 完成。
 - **网络**：插件自己不 fetch；版本查询与安装由宿主的 `listVersions` / `updateBundle` 走 profile 的
@@ -172,6 +175,10 @@ npm pack --dry-run
 - `dshmarket` 不能自更新：桌面端卸载会把市场从运行组合里摘掉，补装那步执行不到。
 - **更新 ≠ 生效**：包是在启动后换到磁盘上的，宿主插件的新代码要下一次启动才加载。
   所以提醒必须写清「重启 DSH」；`application: 'applied'` 只说明管理动作成功，不等于新模块已在跑。
+- **Windows toast 的静默空转**：Windows 11 上把 `powershell.exe` 以 `detached:true` + `stdio:'ignore'` 拉起时，
+  `ToastNotificationManager.Show()` 可能什么都不显示，进程仍退出 0。0.3.4 之前因此出现过 71 条 `toast-sent`
+  而用户从未见过通知。0.3.4 起改为 `detached:false` + 管道，并只认 stdout 的 `toast shown` 这一行
+  （同 `dsh-notification` 0.2.0 README 的实测结论；其脚本与 MIT 许可证已随 `assets/` 一起 vendored）。
 
 ## English
 

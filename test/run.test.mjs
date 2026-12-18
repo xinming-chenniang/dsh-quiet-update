@@ -428,3 +428,90 @@ test('run: force bypasses the per-install busy re-check', async () => {
     cleanup()
   }
 })
+
+test('toast: an update logs toast-sent only with the delivered confirmation (appid included)', async () => {
+  const { dir, ctx, cleanup } = makeContext()
+  try {
+    const calls = []
+    const toastImpl = (title, body) => {
+      calls.push({ title, body })
+      return Promise.resolve({ ok: true, appid: 'electron.app.DeepSeek Harness' })
+    }
+    const result = await startRun(
+      ctx,
+      { ...silent, dryRun: false, toast: true, toastOnStart: false },
+      { trigger: 'tool', dryRun: false, toastImpl },
+    )
+    assert.equal(result.status, 'ok')
+    await new Promise((resolve) => setImmediate(resolve))
+    assert.equal(calls.length, 1)
+    assert.match(calls[0].title, /已自动更新 1 个/)
+    const events = readFileSync(join(dir, '.dsh-quiet-update', 'log.ndjson'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line))
+    const sent = events.find((event) => event.event === 'toast-sent')
+    assert.deepEqual(
+      { toast: sent?.toast, changed: sent?.changed, appid: sent?.appid },
+      { toast: 'updated', changed: 1, appid: 'electron.app.DeepSeek Harness' },
+    )
+    assert.equal(events.some((event) => event.event === 'toast-failed' || event.event === 'toast-unavailable'), false)
+  } finally {
+    cleanup()
+  }
+})
+
+test('toast: a failed helper is logged as toast-failed and never as toast-sent', async () => {
+  const { dir, ctx, cleanup } = makeContext()
+  try {
+    const toastImpl = () => Promise.resolve({ ok: false, reason: 'exit-nonzero', code: 1, detail: 'toast failed: boom' })
+    const result = await startRun(
+      ctx,
+      { ...silent, dryRun: false, toast: true, toastOnStart: false },
+      { trigger: 'tool', dryRun: false, toastImpl },
+    )
+    assert.equal(result.status, 'ok')
+    await new Promise((resolve) => setImmediate(resolve))
+    const events = readFileSync(join(dir, '.dsh-quiet-update', 'log.ndjson'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line))
+    const failed = events.find((event) => event.event === 'toast-failed')
+    assert.deepEqual(
+      { toast: failed?.toast, reason: failed?.reason, code: failed?.code, detail: failed?.detail },
+      { toast: 'updated', reason: 'exit-nonzero', code: 1, detail: 'toast failed: boom' },
+    )
+    assert.equal(events.some((event) => event.event === 'toast-sent'), false)
+  } finally {
+    cleanup()
+  }
+})
+
+test('toast: start reminder is awaited through the same confirmation path', async () => {
+  const { dir, ctx, cleanup } = makeContext()
+  try {
+    const calls = []
+    const toastImpl = (title, body) => {
+      calls.push({ title, body })
+      return Promise.resolve({ ok: true, appid: 'electron.app.DeepSeek Harness' })
+    }
+    const result = await startRun(
+      ctx,
+      { ...silent, dryRun: false, toast: true, toastOnStart: true },
+      { trigger: 'tool', dryRun: false, toastImpl },
+    )
+    assert.equal(result.status, 'ok')
+    await new Promise((resolve) => setImmediate(resolve))
+    assert.equal(calls.length, 2)
+    assert.match(calls[0].title, /开始安装 1 个/)
+    assert.match(calls[1].title, /已自动更新 1 个/)
+    const events = readFileSync(join(dir, '.dsh-quiet-update', 'log.ndjson'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line))
+    const sent = events.filter((event) => event.event === 'toast-sent').map((event) => event.toast)
+    assert.deepEqual(sent, ['start', 'updated'])
+  } finally {
+    cleanup()
+  }
+})
