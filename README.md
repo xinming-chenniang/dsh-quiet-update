@@ -63,7 +63,17 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
 dsh plugin --profile <profile> add dsh-quiet-update
 ```
 
-或在 DSH 的「插件 → 安装」里填包名。装完重启 DSH（宿主半边在进程启动时加载）。
+`<profile>` 换成你要装进的那个 profile 的名字，`--profile` 后面不能省（省了会把 `add` 当成 profile 名）。桌面版应用默认用 `desktop`，例如先完全退出 DSH 再运行：
+
+```sh
+dsh plugin --profile desktop add dsh-quiet-update
+```
+
+自己建过 profile 的，把 `desktop` 换成自己的 profile 名；不确定名字或用的不是桌面版，直接走下面的市场安装。
+
+或在 DSH 的「插件 → 安装」里填包名，或直接搜 `dsh-quiet-update`。装完重启 DSH（宿主半边在进程启动时加载）。
+
+> 贴进富文本编辑器时不要保留 `<profile>` 这种尖括号占位符，直接写具体名字；部分编辑器会把 `<profile>` 当成 HTML 标签吞掉，2026-12-19 的小红书帖就因此把命令贴成了 `--profile add`。
 
 ## 装上就更新（默认开启），也可以改回只查不装
 
