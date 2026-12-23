@@ -61,3 +61,15 @@ test('settings: toast switches round-trip and retired keys are ignored', () => {
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('settings: banner switch round-trips (default on, can be turned off)', () => {
+  const dir = profile()
+  try {
+    assert.equal(loadConfig(dir, DEFAULT_CONFIG).banner, true)
+    writeUserConfig(dir, { banner: false })
+    assert.deepEqual(readUserConfig(dir), { banner: false })
+    assert.equal(loadConfig(dir, DEFAULT_CONFIG).banner, false)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

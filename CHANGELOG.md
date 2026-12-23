@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.6 — 2026-12-24
+
+- **新增 DSH 内持续提醒框，取代 Windows toast 成为默认提醒**：更新期间在 DSH 窗口顶部常驻显示
+  「正在后台更新 N 个，约 1–2 分钟，这期间先别开新会话」，带进度条与逐包状态；完成后留在页面上提示
+  「建议重启 / 需要重启」直到点「知道了」。没有可装更新时仍然完全静默。
+  - 宿主半部新增 `lib/notice.js`：只活在当前 Host 进程里的提醒状态（`updating` → `done`），Host 重启后清零
+    （新版本此时已经加载，不需要再提示重启）。
+  - 新增 `lib/route.js`：`GET /__dsh-quiet-update/notice` 返回当前提醒、`POST …?seq=N` 关闭提醒（seq 必须匹配）。
+    准入照 `dsh-button` 1.4.1 的判据：`auth: 'required'`（老宿主走 `ctx.connection.requestRejection`）+
+    loopback + 同源，不读 body、不碰凭据、不出外网。
+  - `lib/run.js`：在第一个包真正开始安装前 `beginNotice`；每装完一个包 `markNoticeItem`；`finish` 时
+    `finishNotice` 以 summary 校准最终状态；意外抛错 `abortNotice`，不会让提醒框卡在“正在更新”。
+    `banner: false` 或 dry-run 不打开提醒。
+  - 新增客户端半部 `lib/client.js`（`window.__ModuleLoader__` 约定，无需构建）：注册到 `shell.overlay`
+    （全帧浮层，不受滚动容器影响）；每 1.2s 轮询同源路由（页面隐藏时放慢到 6s）；页面刷新后仍能看到进行中的
+    提醒（状态在宿主进程里）；点「知道了」隐藏当前 seq；没有更新不渲染任何东西。
+  - 新配置 `banner`（默认 `true`）。`toast` / `toastOnStart` 默认值改为 `false`——Windows toast 保留为可选，
+    显式设 `true` 才弹。`auto_update_configure` / `auto_update_status` 支持并显示 `banner`。
+- 测试 54 个（新增 `test/notice.test.mjs` 8 个、`test/client.test.mjs` 1 个、settings 1 个；默认值断言更新）。
+
 ## 0.3.5 — 2026-12-19
 
 - **默认改为装上就真更新**：`dryRun` 默认值从 `true` 改为 `false`（`lib/config.js`、`cordis.patch.yml` 两个 entry、README、术语表同步）。装上、重启 DSH 后，启动约 15 秒就会查询并安装兼容更新。

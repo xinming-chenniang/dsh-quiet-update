@@ -11,7 +11,10 @@ test('normalizeConfig: defaults and invalid values', () => {
   assert.equal(base.enabled, true)
   assert.equal(base.delayMs, 15000)
   assert.equal(base.dryRun, false)
-  assert.equal(base.toastOnStart, true)
+  // 0.3.6: DSH 内持续提醒框默认开；Windows 系统 toast 默认关（要的人显式打开）。
+  assert.equal(base.banner, true)
+  assert.equal(base.toast, false)
+  assert.equal(base.toastOnStart, false)
   assert.deepEqual(base.skip, ['dshmarket', 'dsh-quiet-update'])
 
   const odd = normalizeConfig({ delayMs: -1, busyRetryMs: 1, maxPackages: 0, lookupTimeoutMs: 'x', enabled: 'yes', skip: ['a', 'a', '', 7] })
@@ -24,14 +27,16 @@ test('normalizeConfig: defaults and invalid values', () => {
 })
 
 test('normalizeConfig: valid overrides survive', () => {
-  const cfg = normalizeConfig({ enabled: false, delayMs: 1000, dryRun: false, allowPrerelease: true, skip: ['x'], maxPackages: 3, toastOnStart: false })
+  const cfg = normalizeConfig({ enabled: false, delayMs: 1000, dryRun: false, allowPrerelease: true, skip: ['x'], maxPackages: 3, banner: false, toast: true, toastOnStart: true })
   assert.equal(cfg.enabled, false)
   assert.equal(cfg.delayMs, 1000)
   assert.equal(cfg.dryRun, false)
   assert.equal(cfg.allowPrerelease, true)
   assert.deepEqual(cfg.skip, ['x'])
   assert.equal(cfg.maxPackages, 3)
-  assert.equal(cfg.toastOnStart, false)
+  assert.equal(cfg.banner, false)
+  assert.equal(cfg.toast, true)
+  assert.equal(cfg.toastOnStart, true)
 })
 
 test('isCandidate: only third-party registry bundles', () => {

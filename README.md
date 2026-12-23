@@ -7,7 +7,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
   `pluginManager` (`listBundles` → `listVersions` → `updateBundle`) and upgrades installed third-party npm
   plugins to the newest **compatible** version. It does not block startup, does not modify DSH itself, and
   never restarts the app.
-- **Status**: `0.3.5`（2026-12-19 04:5x 北京已发；npm `latest` = 0.3.5、GitHub tag `v0.3.5` / Release 资产与 npm tarball 同一份 32,327 B，SHA-256 `32c9f7b8877b22c5a2b5eefe651f34582d630fa304eb4db674a6952e589c2b1a`）。Renamed from `@xinming-chenniang/dsh-auto-update` on 2026-11-15 to stop competing
+- **Status**: `0.3.6`（2026-12-24 工作区版本：新增 DSH 内持续提醒框；尚未发布。上一版 `0.3.5` 已发 npm / GitHub）。Renamed from `@xinming-chenniang/dsh-auto-update` on 2026-11-15 to stop competing
   with the five same-named “update DSH itself” plugins in the market), source at
   [xinming-chenniang/dsh-quiet-update](https://github.com/xinming-chenniang/dsh-quiet-update).
   The package updates for real by default (`dryRun: false`); set `dryRun: true` if you want discover-only.
@@ -22,7 +22,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
 
 明确的**非目标**（不做，也别再加）：
 
-- 设置面板 / 客户端半部 / 市场式浏览与勾选界面；
+- 设置面板 / 市场式浏览与勾选界面（客户端半部只做更新提醒框这一件事，不加设置页）；
 - 逐包白名单面板、界面化更新历史、快照与一键回滚；
 - 启动之外的定时/空闲窗口调度（长期不重启就不更新，接受这个边界）；
 - 修改 DSH 本体、安装目录或 `app.asar`。
@@ -39,14 +39,20 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
    profile 被活进程锁住、或插件市场有未完成的更新记录 → 跳过本轮。
 3. 先收尾上次被中断的更新（`inProgress` 记录按磁盘实际版本判断）。
 4. 对每个 `update: 'registry'` 的第三方已装依赖：先查更新版本 → 选最新兼容版，再统一安装；
-   安装开始前先发一条提醒（`toastOnStart`）：列出准确的 `from → to`，说明“后台安装约 1–2 分钟，
-   这期间先别开新会话”，装完再发结果。**每个包动手前再查一次有没有 agent 在跑**（含自动续跑恢复的会话）；
+   开始安装前先发出提醒（见第 5 条），列出准确的 `from → to`，说明“后台安装约 1–2 分钟，
+   这期间先别开新会话”。**每个包动手前再查一次有没有 agent 在跑**（含自动续跑恢复的会话）；
    忙就把剩余未开始的包留到下次启动（已装完的照常记账），不让更新撞上刚刚开始的续跑。
-5. 结果写 `<profile>/.dsh-quiet-update/state.json` + `log.ndjson`；有变更时发一条 Windows toast：
-   标题写明「建议重启 / 需要重启」，正文逐条列 `from → to` 并说明**重启后新版本才会加载**，
+5. **DSH 内持续提醒框（默认，`banner: true`）**：真正开始安装前，在 DSH 窗口顶部常驻显示
+   「正在后台更新 N 个，约 1–2 分钟，这期间先别开新会话」，带进度条和逐包状态；完成后留在页面上提示
+   「建议重启 / 需要重启」，列出 `from → to` 并说明**重启后新版本才会加载**，直到用户点「知道了」。
+   提醒框是**客户端半部** `lib/client.js` 注册在 `shell.overlay` 的组件，轮询宿主路由
+   `GET /__dsh-quiet-update/notice`（`lib/route.js`，只活在当前 Host 进程里）；页面刷新后仍能看到进行中的提醒，
+   Host 重启后清零（新版本已加载）。安装中途每装完一个包状态实时更新。
+6. 结果写 `<profile>/.dsh-quiet-update/state.json` + `log.ndjson`。可选的 Windows toast 默认关闭（`toast: false`）：
+   显式打开后在安装开始 / 完成后各弹一条，标题写明「建议重启 / 需要重启」，正文逐条列 `from → to` 并说明重启，
    有失败时一并报数量。通知用插件自带的 `assets/win-toast.ps1`（Windows PowerShell 5.1 + WinRT），
-   不依赖 `dsh-notification`；非 Windows、脚本缺失或送达失败时只写日志，不报错（可关）。
-   **没有可装更新时完全静默**：不发开始提醒、不发完成提醒，也不发“无更新”提示——只写日志。
+   不依赖 `dsh-notification`；非 Windows、脚本缺失或送达失败时只写日志，不报错。
+   **没有可装更新时完全静默**：不提醒、不发“无更新”提示——只写日志。
 
 **不做**：
 
@@ -57,7 +63,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
 
 ## 安装
 
-要求：`engines.dsh` 声明 `>=0.2.0-rc.2 <0.4.0`；本机实测 DSH `0.3.0-rc.4` / `0.3.0-rc.3` / `0.2.2-rc.3`（desktop）。
+要求：`engines.dsh` 声明 `>=0.2.0-rc.2 <0.4.0`；本机实测 DSH `0.3.0-rc.5` / `0.3.0-rc.4` / `0.3.0-rc.3` / `0.2.2-rc.3`（desktop）。
 
 ```sh
 dsh plugin --profile <profile> add dsh-quiet-update
@@ -117,7 +123,8 @@ dsh plugin --profile desktop add dsh-quiet-update
 | `allowPrerelease` | `false` | 允许预发布版（当前已装预发布时自动放行） |
 | `allowDeprecated` | `false` | 允许 registry 标了 deprecated 的版本 |
 | `skip` | `['dshmarket','dsh-quiet-update']` | 永不自动更新的包名 |
-| `toast` / `toastOnStart` | `true` / `true` | 更新后的提醒 / **开始安装时的提醒**（别开新会话）。没有可装更新时完全静默，没有“无更新”提示 |
+| `banner` | `true` | DSH 内持续提醒框：安装期间常驻（先别开新会话 + 进度），完成后提示重启直到点「知道了」 |
+| `toast` / `toastOnStart` | `false` / `false` | 可选的 Windows 系统 toast：完成后 / 安装开始时各弹一条；需显式设 `true`。默认关，主提醒是 DSH 内提醒框 |
 | `maxPackages` | `20` | 单轮最多处理候选数 |
 | `lookupTimeoutMs` | `30000` | 单包版本查询超时 |
 
@@ -145,21 +152,25 @@ dsh plugin --profile desktop add dsh-quiet-update
 
 ## 安全 / 能力边界
 
-- **进程**：只在 Windows 上、且 `toast` 相关开关打开时，用 `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`
+- **进程**：只在 Windows 上、且 `toast` 相关开关打开（默认关）时，用 `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`
   执行插件自带的 `assets/win-toast.ps1`；一次提醒一个短命子进程（`detached:false`、stdout/stderr 走管道、15 秒超时）。
   退出码 0 且 stdout 出现 `toast shown …` 才记 `toast-sent`；失败记 `toast-failed`（带 `reason` / `code` / `detail`）；
-  非 Windows 或脚本缺失记 `toast-unavailable`。不依赖 `dsh-notification`，也不从别的包解析脚本；`toast:false` 时不起子进程。
+  非 Windows 或脚本缺失记 `toast-unavailable`。不依赖 `dsh-notification`，也不从别的包解析脚本；`toast:false`（默认）时不起子进程。
+- **HTTP 路由**：只在有 `webServer` 的宿主上注册 `GET/POST /__dsh-quiet-update/notice`（`auth: 'required'`，老宿主走
+  `ctx.connection.requestRejection`；再叠 loopback + 同源）。GET 只返回提醒状态（包名、版本号、阶段），
+  POST 只关闭提醒（`?seq=N`，seq 必须与当前提醒一致）。不读 body、不返回文件内容或凭据。
+- **客户端半部**：`lib/client.js` 只向 `shell.overlay` 注册一个组件并轮询上述同源路由；不写别处 DOM、不读别的插件 DOM。
 - **文件**：读 profile 的写锁 / `.dsh-market/pending-updates.json`；只在 `<profile>/.dsh-quiet-update/` 下写
   config/state/log。插件依赖、`node_modules`、`package.json` 的改动全部由宿主 `pluginManager` 完成。
-- **网络**：插件自己不 fetch；版本查询与安装由宿主的 `listVersions` / `updateBundle` 走 profile 的
-  registry/代理配置。
+- **网络**：宿主半部自己不 fetch；版本查询与安装由宿主的 `listVersions` / `updateBundle` 走 profile 的
+  registry/代理配置。客户端半部只向同源的 `/__dsh-quiet-update/notice` 轮询提醒状态，不出网。
 - **凭据**：不读、不传、不落任何 token 或凭据；无遥测。
 - **范围**：只处理 `update === 'registry'` 的第三方 npm 依赖；`link:` / `file:` / GitHub / 官方包一律跳过。
 
 ## 兼容性
 
 - `engines.dsh`：`>=0.2.0-rc.2 <0.4.0`。
-- 实测：DSH `0.3.0-rc.4`（desktop，0.3.3）；更早实测过 `0.3.0-rc.3`、`0.2.2-rc.3`。
+- 实测：DSH `0.3.0-rc.5`（desktop，0.3.6 客户端半部已注册进 `shell.overlay`）；更早实测过 `0.3.0-rc.4`、`0.3.0-rc.3`、`0.2.2-rc.3`。
 - 依赖 beta API `pluginManager.updateBundle`；服务缺失时安静跳过（`skipped: plugin-manager-unavailable`）。
 - 低于 `0.2.2-rc.3` 的版本未逐一验证。
 
@@ -198,6 +209,11 @@ It uses the host's official `pluginManager` (`listBundles` → `listVersions` �
 compatibility checks, the profile lock, pnpm and failure recovery stay in the host. It handles
 exact-pinned registry dependencies, skips `dshmarket` itself, local `link:` installs, GitHub installs and
 official packages, and never restarts the app.
+
+While plugins are actually installing it shows a persistent DSH notice box (`shell.overlay`, `banner: true`):
+"do not start a new conversation for about 1–2 minutes" with progress, then "restart recommended/required" until
+the user dismisses it. There is no notice when nothing is installed. Windows toasts are now optional and off by
+default (`toast` / `toastOnStart`: `false`).
 
 Installs update for real by default (`dryRun: false`). To make a profile discover-only, set
 `<profile>/.dsh-quiet-update/config.json` to `{"dryRun": true}` or override it in a profile patch.

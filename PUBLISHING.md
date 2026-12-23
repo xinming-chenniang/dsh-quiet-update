@@ -117,6 +117,6 @@ icon: https://raw.githubusercontent.com/xinming-chenniang/dsh-quiet-update/main/
 
 ## 有意不做（不是短板，是路线）
 
-- 没有设置面板 / 客户端半部 / 逐包勾选界面；
+- 没有设置面板 / 逐包勾选界面（客户端半部只做更新期间的持续提醒框，见 0.3.6）；
 - 没有界面化历史、快照与一键回滚（回滚交给宿主 `updateBundle` 的失败恢复）；
 - 不提供启动外的定时/空闲窗口调度。
