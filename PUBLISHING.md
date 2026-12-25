@@ -1,6 +1,6 @@
 # 发布清单（market-ready 检查）
 
-> 状态：**0.3.4 已发布（2026-12-19 02:15 北京；npm `latest` = 0.3.4、tag `v0.3.4`、Release 资产与 npm tarball 同一份，SHA-256 `da950e956affd3496a92929b79e39e4730a7c8cbe30ef99005c61244a8899aa5`）。** 下面「改名 / 0.3.0 在本地」等是 2026-11-15 的历史记录，保留不改。旧包 `@xinming-chenniang/dsh-auto-update@0.2.0`
+> 状态：**0.3.6 已发布（2026-12-26 04:0x 北京；npm `latest` = 0.3.6、tag `v0.3.6`、Release 资产与 npm tarball 同一份 42,636 B，SHA-256 `2f255a938c80f77eaa0515343f333bf3e2265867f4eff240e8b16d53e300b0a9`）；市场已收录，描述刷新 PR #26666 待合并（条目无版本字段，目录自动跟 npm `latest`）。** 下面「改名 / 0.3.0 在本地」等是 2026-11-15 的历史记录，保留不改。旧包 `@xinming-chenniang/dsh-auto-update@0.2.0`
 > 仍在 npm；新包 `dsh-quiet-update` 需要先 `npm login`（2026-11-15 实测 `npm whoami` = `ENEEDAUTH`）。
 > 市场 PR 等仓库创建满 1 天（2026-11-16 02:33 北京）。
 > 市场规则以 [awesome-dsh-plugin contributing.md](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/blob/main/contributing.md)
@@ -64,6 +64,7 @@
 | 0.3.3 | 已发（2026-12-18，staged `27572ddb-3c1c-4afb-9072-b0280e5de266` + approve；`dist-tags.latest` 实测 0.3.3） | `v0.3.3` 已 push | 已发（<https://github.com/xinming-chenniang/dsh-quiet-update/releases/tag/v0.3.3>，资产 26,670 B） | 每个包装前复查 agent 是否在跑，忙则推迟剩余；tag / Release 资产 / npm 三者 SHA1 `98a86a0a981e1ac086c3c8bf082ba6f036cc7889` 一致 |
 | 0.3.4 | 已发（2026-12-19 02:15 北京，staged `bbbf17ae-1852-42a3-93d4-7580b24867e9` + 用户 2FA approve；`npm view dsh-quiet-update version` 实测 0.3.4） | `v0.3.4` 已 push | 已发（<https://github.com/xinming-chenniang/dsh-quiet-update/releases/tag/v0.3.4>，资产 `dsh-quiet-update-0.3.4.tgz` 32,050 B） | 自带 WinRT 提醒脚本（vendored 自 `dsh-notification` 0.2.0，MIT），去掉对 `dsh-notification` 的插件依赖；修 `detached:true` 导致更新成功提醒静默不显示；43 测试全绿；tag / Release 资产 / npm tarball 三者 SHA-256 `da950e956affd3496a92929b79e39e4730a7c8cbe30ef99005c61244a8899aa5` 一致 |
 | 0.3.5 | 已发（2026-12-19 04:5x 北京，staged `04090de2-12c5-473b-b1f7-a5f62f988b9e`；`npm view dsh-quiet-update version` 实测 0.3.5） | `v0.3.5` 已 push（`232e9e0`） | 已发（<https://github.com/xinming-chenniang/dsh-quiet-update/releases/tag/v0.3.5>，资产 `dsh-quiet-update-0.3.5.tgz` 32,327 B） | 默认 `dryRun: false`（装上就真更新，显式 true 回归只查）；44 测试全绿；tag / Release 资产 / npm tarball 三者 SHA-256 `32c9f7b8877b22c5a2b5eefe651f34582d630fa304eb4db674a6952e589c2b1a` 一致 |
+| 0.3.6 | 已发（2026-12-26 04:0x 北京，staged `4a600a02-4617-4738-8161-f92496924113` + approve；`npm view dsh-quiet-update version` / `dist-tags.latest` 实测 0.3.6；`dist.shasum` 4404e25b…） | `v0.3.6` 已 push（`519858b`） | 已发（<https://github.com/xinming-chenniang/dsh-quiet-update/releases/tag/v0.3.6>，资产 `dsh-quiet-update-0.3.6.tgz` 42,636 B） | 新增 DSH 内持续提醒框（`shell.overlay` 客户端半部 + `/__dsh-quiet-update/notice` 路由），安装期间常驻「先别开新会话」+ 进度，完成后提示「下次启动后生效」直到点「知道了」；`banner` 默认 `true`，`toast` / `toastOnStart` 改为默认 `false`；54 测试全绿；tag / Release 资产 / npm tarball 三者 SHA-256 `2f255a938c80f77eaa0515343f333bf3e2265867f4eff240e8b16d53e300b0a9` 一致；市场描述刷新 PR #26666 |
 
 - npm：https://www.npmjs.com/package/dsh-quiet-update
 - GitHub Release：https://github.com/xinming-chenniang/dsh-quiet-update/releases/tag/v0.3.0
