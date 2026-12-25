@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Quiet update",
-    "description": "Checks installed plugins about 15 seconds after each host start and installs updates silently, with a toast only when a restart is needed."
+    "description": "Checks installed plugins about 15 seconds after each host start and installs updates silently; while updating, a persistent in-DSH notice asks you not to start a new conversation, then says the new versions take effect on next start."
   }
 }

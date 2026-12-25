@@ -4,7 +4,7 @@
 
 - **新增 DSH 内持续提醒框，取代 Windows toast 成为默认提醒**：更新期间在 DSH 窗口顶部常驻显示
   「正在后台更新 N 个，约 1–2 分钟，这期间先别开新会话」，带进度条与逐包状态；完成后留在页面上提示
-  「建议重启 / 需要重启」直到点「知道了」。没有可装更新时仍然完全静默。
+  「DSH 插件已更新 N 个，下次启动后生效」直到点「知道了」。没有可装更新时仍然完全静默。
   - 宿主半部新增 `lib/notice.js`：只活在当前 Host 进程里的提醒状态（`updating` → `done`），Host 重启后清零
     （新版本此时已经加载，不需要再提示重启）。
   - 新增 `lib/route.js`：`GET /__dsh-quiet-update/notice` 返回当前提醒、`POST …?seq=N` 关闭提醒（seq 必须匹配）。
@@ -16,8 +16,10 @@
   - 新增客户端半部 `lib/client.js`（`window.__ModuleLoader__` 约定，无需构建）：注册到 `shell.overlay`
     （全帧浮层，不受滚动容器影响）；每 1.2s 轮询同源路由（页面隐藏时放慢到 6s）；页面刷新后仍能看到进行中的
     提醒（状态在宿主进程里）；点「知道了」隐藏当前 seq；没有更新不渲染任何东西。
-  - 新配置 `banner`（默认 `true`）。`toast` / `toastOnStart` 默认值改为 `false`——Windows toast 保留为可选，
-    显式设 `true` 才弹。`auto_update_configure` / `auto_update_status` 支持并显示 `banner`。
+- 新配置 `banner`（默认 `true`）。`toast` / `toastOnStart` 默认值改为 `false`——Windows toast 保留为可选，
+  显式设 `true` 才弹。`auto_update_configure` / `auto_update_status` 支持并显示 `banner`。
+- **文案不写“重启”**：DSH 内提醒框与 Windows toast 只说「下次启动后生效 / 下次启动后新版本才会加载」，
+  不再出现「需要重启 / 建议重启」。
 - 测试 54 个（新增 `test/notice.test.mjs` 8 个、`test/client.test.mjs` 1 个、settings 1 个；默认值断言更新）。
 
 ## 0.3.5 — 2026-12-19

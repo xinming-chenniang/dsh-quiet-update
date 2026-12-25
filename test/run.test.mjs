@@ -121,7 +121,7 @@ test('run: a live profile lock skips the run', async () => {
   }
 })
 
-test('toast: a real update reminds the user to restart', () => {
+test('toast: a real update says the new versions take effect on the next start', () => {
   const note = buildToast({
     results: [
       { name: 'demo-plugin', from: '1.0.0', to: '1.1.0', application: 'applied' },
@@ -130,19 +130,24 @@ test('toast: a real update reminds the user to restart', () => {
     ],
     restartRequired: false,
   })
-  assert.match(note.title, /已自动更新 2 个/)
-  assert.match(note.title, /建议重启/)
+  assert.match(note.title, /已更新 2 个/)
+  assert.match(note.title, /下次启动后生效/)
+  assert.doesNotMatch(note.title, /重启/)
   assert.match(note.body, /demo-plugin 1\.0\.0 → 1\.1\.0/)
-  assert.match(note.body, /不重启可能仍在跑旧代码/)
+  assert.match(note.body, /下次启动 DeepSeek Harness 后新版本才会加载/)
+  assert.match(note.body, /在此之前可能仍在跑旧代码/)
+  assert.doesNotMatch(note.body, /重启/)
 })
 
-test('toast: an explicit restart-required run says so plainly', () => {
+test('toast: a restart-required run uses the same next-start wording', () => {
   const note = buildToast({
     results: [{ name: 'a', from: '1.0.0', to: '1.1.0', application: 'restart-required' }],
     restartRequired: true,
   })
-  assert.match(note.title, /需要重启/)
-  assert.match(note.body, /重启 DeepSeek Harness 后新版本才会生效/)
+  assert.match(note.title, /下次启动后生效/)
+  assert.doesNotMatch(note.title, /重启/)
+  assert.match(note.body, /下次启动 DeepSeek Harness 后新版本才会生效/)
+  assert.doesNotMatch(note.body, /重启/)
 })
 
 test('toast: failures are reported alongside the updates', () => {
@@ -205,6 +210,8 @@ test('toast: the start reminder tells the user not to open a session', () => {
   assert.match(note.body, /ds-harness-remote 0\.6\.4 → 0\.6\.5/)
   assert.match(note.body, /先别开新会话/)
   assert.match(note.body, /1–2 分钟/)
+  assert.match(note.body, /下次启动 DSH 即生效/)
+  assert.doesNotMatch(note.body, /重启/)
 })
 
 test('toast: the start reminder folds long lists', () => {
@@ -459,7 +466,7 @@ test('toast: an update logs toast-sent only with the delivered confirmation (app
     assert.equal(result.status, 'ok')
     await new Promise((resolve) => setImmediate(resolve))
     assert.equal(calls.length, 1)
-    assert.match(calls[0].title, /已自动更新 1 个/)
+    assert.match(calls[0].title, /已更新 1 个，下次启动后生效/)
     const events = readFileSync(join(dir, '.dsh-quiet-update', 'log.ndjson'), 'utf8')
       .trim()
       .split('\n')
@@ -518,7 +525,7 @@ test('toast: start reminder is awaited through the same confirmation path', asyn
     await new Promise((resolve) => setImmediate(resolve))
     assert.equal(calls.length, 2)
     assert.match(calls[0].title, /开始安装 1 个/)
-    assert.match(calls[1].title, /已自动更新 1 个/)
+    assert.match(calls[1].title, /已更新 1 个，下次启动后生效/)
     const events = readFileSync(join(dir, '.dsh-quiet-update', 'log.ndjson'), 'utf8')
       .trim()
       .split('\n')

@@ -18,7 +18,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
 
 这个插件只做一件事：**每次 Host 启动后，安静地把已装第三方插件升到最新兼容版**。
 它服务于“不想让插件更新占用注意力”的场景，因此更新在后台发生，没事就不出声；
-需要人做的只有两件——有更新时这 1–2 分钟别开新会话（开始提醒），方便时重启一次（完成提醒）。
+需要人做的只有两件——有更新时这 1–2 分钟别开新会话（开始提醒）；完成后下次启动 DSH 新版本即生效（完成提醒）。
 
 明确的**非目标**（不做，也别再加）：
 
@@ -44,12 +44,12 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
    忙就把剩余未开始的包留到下次启动（已装完的照常记账），不让更新撞上刚刚开始的续跑。
 5. **DSH 内持续提醒框（默认，`banner: true`）**：真正开始安装前，在 DSH 窗口顶部常驻显示
    「正在后台更新 N 个，约 1–2 分钟，这期间先别开新会话」，带进度条和逐包状态；完成后留在页面上提示
-   「建议重启 / 需要重启」，列出 `from → to` 并说明**重启后新版本才会加载**，直到用户点「知道了」。
+   「DSH 插件已更新 N 个，下次启动后生效」，列出 `from → to` 并说明**下次启动后新版本才会加载**，直到用户点「知道了」。
    提醒框是**客户端半部** `lib/client.js` 注册在 `shell.overlay` 的组件，轮询宿主路由
    `GET /__dsh-quiet-update/notice`（`lib/route.js`，只活在当前 Host 进程里）；页面刷新后仍能看到进行中的提醒，
    Host 重启后清零（新版本已加载）。安装中途每装完一个包状态实时更新。
 6. 结果写 `<profile>/.dsh-quiet-update/state.json` + `log.ndjson`。可选的 Windows toast 默认关闭（`toast: false`）：
-   显式打开后在安装开始 / 完成后各弹一条，标题写明「建议重启 / 需要重启」，正文逐条列 `from → to` 并说明重启，
+   显式打开后在安装开始 / 完成后各弹一条；完成提醒的标题写明「下次启动后生效」，正文逐条列 `from → to` 并说明下次启动后加载，
    有失败时一并报数量。通知用插件自带的 `assets/win-toast.ps1`（Windows PowerShell 5.1 + WinRT），
    不依赖 `dsh-notification`；非 Windows、脚本缺失或送达失败时只写日志，不报错。
    **没有可装更新时完全静默**：不提醒、不发“无更新”提示——只写日志。
@@ -58,7 +58,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
 
 - 不更新 `dshmarket` 自身（市场在桌面端不能自更新）、本插件自己、本地 `link:` 源码插件、GitHub 安装项、
   DSH 官方包。
-- 不自动重启 DSH；需要重启才生效的更新留到下一次正常启动。
+- 不自动重启 DSH；下次启动才生效的更新留到下一次正常启动。
 - 不修改 DSH 安装目录或 `app.asar`；不直接写 `package.json` / `pnpm-lock.yaml`（交给宿主管理器）。
 
 ## 安装
@@ -83,7 +83,7 @@ dsh plugin --profile desktop add dsh-quiet-update
 
 ## 装上就更新（默认开启），也可以改回只查不装
 
-包内 `cordis.patch.yml` 默认 `dryRun: false`：装完重启 DSH，启动约 15 秒后就会查询并安装兼容更新。没有可装更新时完全静默；有更新时先提醒、装完再提醒重启。
+包内 `cordis.patch.yml` 默认 `dryRun: false`：装完重启 DSH，启动约 15 秒后就会查询并安装兼容更新。没有可装更新时完全静默；有更新时先提醒，装完再提示「下次启动后生效」。
 
 如果只想让它发现更新、不要安装（试运行或暂缓更新），二选一：
 
@@ -123,14 +123,14 @@ dsh plugin --profile desktop add dsh-quiet-update
 | `allowPrerelease` | `false` | 允许预发布版（当前已装预发布时自动放行） |
 | `allowDeprecated` | `false` | 允许 registry 标了 deprecated 的版本 |
 | `skip` | `['dshmarket','dsh-quiet-update']` | 永不自动更新的包名 |
-| `banner` | `true` | DSH 内持续提醒框：安装期间常驻（先别开新会话 + 进度），完成后提示重启直到点「知道了」 |
+| `banner` | `true` | DSH 内持续提醒框：安装期间常驻（先别开新会话 + 进度），完成后提示「下次启动后生效」直到点「知道了」 |
 | `toast` / `toastOnStart` | `false` / `false` | 可选的 Windows 系统 toast：完成后 / 安装开始时各弹一条；需显式设 `true`。默认关，主提醒是 DSH 内提醒框 |
 | `maxPackages` | `20` | 单轮最多处理候选数 |
 | `lookupTimeoutMs` | `30000` | 单包版本查询超时 |
 
 ## 工具（agent 侧）
 
-- `auto_update_status`：有效配置 + 最近一轮状态、逐包 `from → to`、是否需重启、有没有中断记录。
+- `auto_update_status`：有效配置 + 最近一轮状态、逐包 `from → to`、是否需下次启动才生效、有没有中断记录。
 - `auto_update_run`：立即跑一轮。`{ "dryRun": true }` 只发现；`{ "dryRun": false }` 真安装；
   `{ "names": ["some-package"] }` 限定包名；`{ "force": true }` 绕过“agent 在跑”闸门
   （只对**未装入当前组合**的包安全）。
@@ -186,7 +186,7 @@ npm pack --dry-run
 
 1. `auto_update_run { "dryRun": true }` → 返回候选清单，依赖版本不变。
 2. `auto_update_run { "names": ["some-package"], "dryRun": false }` → 验证单包真实更新。
-3. 重启 DSH 后读 `state.json`；`lastRun.trigger` 为 `startup`，`checked` 为 profile 依赖数。
+3. 下次启动 DSH 后读 `state.json`；`lastRun.trigger` 为 `startup`，`checked` 为 profile 依赖数。
 
 ## 实测经验 / 坑
 
@@ -211,7 +211,7 @@ exact-pinned registry dependencies, skips `dshmarket` itself, local `link:` inst
 official packages, and never restarts the app.
 
 While plugins are actually installing it shows a persistent DSH notice box (`shell.overlay`, `banner: true`):
-"do not start a new conversation for about 1–2 minutes" with progress, then "restart recommended/required" until
+"do not start a new conversation for about 1–2 minutes" with progress, then "effective on next start" until
 the user dismisses it. There is no notice when nothing is installed. Windows toasts are now optional and off by
 default (`toast` / `toastOnStart`: `false`).
 

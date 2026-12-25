@@ -70,7 +70,7 @@ test('toast: only exit 0 with the "toast shown" marker counts as delivered', () 
 test('toast: spawns non-detached with pipes and resolves after stdout confirms', async () => {
   const child = fakeChild()
   let spawned = null
-  const pending = showToast('DSH 插件已更新 1 个，建议重启', 'demo-plugin 1.0.0 → 1.1.0', {
+  const pending = showToast('DSH 插件已更新 1 个，下次启动后生效', 'demo-plugin 1.0.0 → 1.1.0', {
     platform: 'win32',
     scriptPath: 'C:/plugin/assets/win-toast.ps1',
     powershellPath: 'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe',
