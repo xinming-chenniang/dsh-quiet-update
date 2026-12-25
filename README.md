@@ -7,7 +7,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
   `pluginManager` (`listBundles` → `listVersions` → `updateBundle`) and upgrades installed third-party npm
   plugins to the newest **compatible** version. It does not block startup, does not modify DSH itself, and
   never restarts the app.
-- **Status**: `0.3.6`（2026-12-24 工作区版本：新增 DSH 内持续提醒框；尚未发布。上一版 `0.3.5` 已发 npm / GitHub）。Renamed from `@xinming-chenniang/dsh-auto-update` on 2026-11-15 to stop competing
+- **Status**: `0.3.6`（2026-12-26：新增 DSH 内持续提醒框；Windows toast 改为可选、默认关）。Renamed from `@xinming-chenniang/dsh-auto-update` on 2026-11-15 to stop competing
   with the five same-named “update DSH itself” plugins in the market), source at
   [xinming-chenniang/dsh-quiet-update](https://github.com/xinming-chenniang/dsh-quiet-update).
   The package updates for real by default (`dryRun: false`); set `dryRun: true` if you want discover-only.
