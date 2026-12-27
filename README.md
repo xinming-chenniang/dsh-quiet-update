@@ -63,7 +63,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
 
 ## 安装
 
-要求：`engines.dsh` 声明 `>=0.2.0-rc.2 <0.4.0`；本机实测 DSH `0.3.0-rc.5` / `0.3.0-rc.4` / `0.3.0-rc.3` / `0.2.2-rc.3`（desktop）。
+要求：`engines.dsh` 声明 `>=0.2.0-rc.2 <0.5.0-0`；本机实测 DSH `0.4.0-rc.1` / `0.3.0-rc.5` / `0.3.0-rc.4` / `0.3.0-rc.3` / `0.2.2-rc.3`（desktop）。
 
 ```sh
 dsh plugin --profile <profile> add dsh-quiet-update
@@ -169,8 +169,8 @@ dsh plugin --profile desktop add dsh-quiet-update
 
 ## 兼容性
 
-- `engines.dsh`：`>=0.2.0-rc.2 <0.4.0`。
-- 实测：DSH `0.3.0-rc.5`（desktop，0.3.6 客户端半部已注册进 `shell.overlay`）；更早实测过 `0.3.0-rc.4`、`0.3.0-rc.3`、`0.2.2-rc.3`。
+- `engines.dsh`：`>=0.2.0-rc.2 <0.5.0-0`。
+- 实测：DSH `0.4.0-rc.1`（desktop，2026-12-27 升级后静默更新运行 `status: ok`）、`0.3.0-rc.5`（0.3.6 客户端半部已注册进 `shell.overlay`）；更早实测过 `0.3.0-rc.4`、`0.3.0-rc.3`、`0.2.2-rc.3`。
 - 依赖 beta API `pluginManager.updateBundle`；服务缺失时安静跳过（`skipped: plugin-manager-unavailable`）。
 - 低于 `0.2.2-rc.3` 的版本未逐一验证。
 

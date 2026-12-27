@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.7 — 2026-12-27：适配 DSH 0.4
+
+- `engines.dsh` 上界放宽到 `<0.5.0-0`（原 `<0.4.0` 会让 0.4.0 正式版判 `incompatible-version`）。
+- `dsh.compatibility.dshReleases` 补 `0.4.0-rc.1: compatible`。
+- 本机 0.4.0-rc.1 实测：升级后启动的静默更新运行 `status: ok`（检查 64 个 / 候选 15 个 / changed 0），行为与 0.3.0-rc.5 一致；升级指南无涉及接口变更；功能代码零改动。
+- 验证：`npm test` **54/54**。
+
 ## 0.3.6 — 2026-12-26
 
 - **新增 DSH 内持续提醒框，取代 Windows toast 成为默认提醒**：更新期间在 DSH 窗口顶部常驻显示
