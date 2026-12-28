@@ -12,3 +12,5 @@ jobs:
     with:
       test-command: 'npm test'
       check-command: 'npm run check'
+      # test 脚本是 `node --test test/*.test.mjs`：Windows 下 PowerShell 不展开 glob，Node 20 自己也不支持 glob → 至少 22
+      node-versions: '["22","24"]'
