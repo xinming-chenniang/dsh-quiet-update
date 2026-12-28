@@ -1,21 +1,14 @@
-name: CI
+name: ci
 
+# 可复用工作流在 xinming-chenniang/dsh-plugin-workflows（改一处、所有插件仓生效）。
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node: [20, 24]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node }}
-      - run: npm test
-      - run: npm run check
-      - run: npm pack --dry-run
+  ci:
+    uses: xinming-chenniang/dsh-plugin-workflows/.github/workflows/ci.yml@main
+    with:
+      test-command: 'npm test'
+      check-command: 'npm run check'
