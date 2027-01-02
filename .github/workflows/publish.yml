@@ -28,28 +28,3 @@ jobs:
       tag: ${{ inputs.tag || github.event.release.tag_name }}
       dry-run: ${{ github.event_name == 'workflow_dispatch' }}
     secrets: inherit
-
-  # 临时诊断（只手动触发）：打印 npm OIDC token exchange 的 HTTP 状态与注册表报错，
-  # 用于定位 Trusted Publisher 发布 404。排查完删除本 job。
-  oidc-debug:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Try npm OIDC token exchange and print the registry response
-        env:
-          PKG: dsh-quiet-update
-        run: |
-          set -euo pipefail
-          response=$(curl -sS -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=npm:registry.npmjs.org")
-          token=$(printf '%s' "$response" | jq -r .value)
-          if [ -z "$token" ] || [ "$token" = "null" ]; then
-            echo "no id token"; echo "$response" | jq .; exit 1
-          fi
-          printf '%s' "$token" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | jq '{repository, workflow_ref, job_workflow_ref, ref, environment, repository_visibility, event_name, actor}'
-          body=$(mktemp)
-          code=$(curl -sS -o "$body" -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer $token" \
-            -H "Accept: application/json" \
-            "https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/package/${PKG}")
-          echo "exchange HTTP $code"
-          jq 'del(.token)' "$body" 2>/dev/null || cat "$body"
