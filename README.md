@@ -45,6 +45,7 @@ Silent, startup-time updates for the third-party plugins installed in a DeepSeek
 5. **DSH 内持续提醒框（默认，`banner: true`）**：真正开始安装前，在 DSH 窗口顶部常驻显示
    「正在后台更新 N 个，约 1–2 分钟，这期间先别开新会话」，带进度条和逐包状态；完成后留在页面上提示
    「DSH 插件已更新 N 个，下次启动后生效」，列出 `from → to` 并说明**下次启动后新版本才会加载**，直到用户点「知道了」。
+   超过 6 个时默认列前 6 条，底部「展开全部 N 个」可点开全量清单（超出可滚动），「收起」复原。
    提醒框是**客户端半部** `lib/client.js` 注册在 `shell.overlay` 的组件，轮询宿主路由
    `GET /__dsh-quiet-update/notice`（`lib/route.js`，只活在当前 Host 进程里）；页面刷新后仍能看到进行中的提醒，
    Host 重启后清零（新版本已加载）。安装中途每装完一个包状态实时更新。

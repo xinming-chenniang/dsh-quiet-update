@@ -1,6 +1,6 @@
 {
   "name": "dsh-quiet-update",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "description": "Silent, startup-time updates for installed DSH plugins: uses the host's official plugin manager, shows a persistent in-DSH notice while installing and until restart, stays completely silent when there is nothing to install, and skips the market, itself, local link installs and GitHub installs. 启动后在后台静默更新已装插件；更新期间在 DSH 内持续提醒先别开新会话，完成后提示重启。",
   "license": "MIT",
   "type": "module",
